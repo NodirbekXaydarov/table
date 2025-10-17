@@ -7,14 +7,22 @@
     <td class="px-2 py-4 font-medium text-gray-900 whitespace-nowrap">
       {{ item.id }}
     </td>
+
     <td class="px-6 py-4">
-      <div class="flex flex-col">
-        <span>{{ new Date(item.time).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) }}</span>
-        <span class="text-gray-600">{{ new Date(item.time).toLocaleTimeString('en-US') }}</span>
-      </div>
+      {{item.time}}
     </td>
     <td class="px-6 py-4">{{ item.duration }}</td>
-    <td class="px-6 py-4">{{ item.event }}</td>
+    <td class="px-6 py-4">
+      <div class="flex items-center gap-2">
+        <span
+            v-if="ColorClass"
+            class="w-3 h-3 rounded-full"
+            :class="ColorClass"
+        ></span>
+        <span>{{ item.event }}</span>
+      </div>
+    </td>
+
     <td class="px-6 py-4"
         :draggable="isDragMode"
         @dragstart.stop="$emit('dragstart' , item)"
@@ -33,9 +41,26 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
   item: {type: Object, required: true},
   isDragMode: Boolean,
 })
+
 defineEmits(["dragstart", "dragover", "drop"]);
+
+const ColorClass = computed(() => {
+  const eventName = props.item.event;
+  if (eventName === 'Off duty') {
+    return 'bg-gray-500';
+  }
+  if (eventName === 'Driving') {
+    return 'bg-green-500';
+  }
+  if (eventName === 'Sleeper') {
+    return 'bg-blue-600';
+  }
+  return null;
+});
 </script>
